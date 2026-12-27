@@ -11,9 +11,13 @@ SECTION_PROLOGUE(early_boot_section,,)
 {
     . = ALIGN(_region_min_align);
     __early_boot_section_start = .;
-    *libarch__arm__core__cortex_a_r.a:(*)
-    *libarch__arm__core__mpu.a:(*)
-    *libarch__arm__core.a:(*)
+    /* Allocated sections only: (*) alone also pulls the debug sections into RAM.
+     * Code first, so a leading .noinit does not make ld retype the section.
+     */
+    *libarch__arm__core__cortex_a_r.a:(.text .text.*)
+    INPUT_SECTION_FLAGS (SHF_ALLOC) *libarch__arm__core__cortex_a_r.a:(*)
+    INPUT_SECTION_FLAGS (SHF_ALLOC) *libarch__arm__core__mpu.a:(*)
+    INPUT_SECTION_FLAGS (SHF_ALLOC) *libarch__arm__core.a:(*)
 
     *(*memcpy*)
     *(*memset*)
